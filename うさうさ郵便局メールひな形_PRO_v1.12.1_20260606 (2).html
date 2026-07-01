@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>うさうさ郵便局 メールひな形ジェネレーター v1.12.1</title>
+<style>
+:root{
+  --cream:#FFF9EF; --cream2:#FFF3DF; --post:#E05A4E; --post-deep:#C84437;
+  --sky:#9CCFE4; --sky-soft:#DCEFF6; --gold:#E8B94A; --gsoft:#F6DFA4;
+  --brown:#6B4A2B; --bsoft:#9C7A55; --ink:#46342A; --leaf:#7FB069;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Hiragino Maru Gothic ProN','Yu Gothic','Meiryo',sans-serif;color:var(--ink);padding-bottom:60px;
+  background:var(--cream);
+  background-image:
+    radial-gradient(circle at 18px 18px, rgba(232,185,74,.10) 5px, transparent 6px),
+    radial-gradient(circle at 70px 60px, rgba(224,90,78,.07) 7px, transparent 8px),
+    radial-gradient(circle at 120px 25px, rgba(156,207,228,.12) 6px, transparent 7px);
+  background-size:150px 110px;}
+header{position:relative;max-width:1060px;margin:14px auto 0;background:linear-gradient(180deg,#CDE9F5 0%,#EAF6FB 70%,var(--cream) 100%);border:3px double #C9A36B;border-radius:18px;padding:18px 24px 14px 168px;overflow:hidden;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6);}
+header h1{font-size:1.45rem;color:var(--post-deep);font-family:'Yu Mincho','Hiragino Mincho ProN','MS PMincho',serif;letter-spacing:.04em;}
+header h1::after{content:'— ✦ —';display:block;font-size:.62rem;color:#C9A36B;letter-spacing:.4em;margin-top:2px;}
+header .sub{font-size:.82rem;color:var(--bsoft);margin-top:4px;}
+header .badge{font-size:.66rem;background:var(--post);color:#fff;border-radius:999px;padding:2px 10px;vertical-align:middle;margin-left:8px;}
+header svg.scene{position:absolute;left:10px;bottom:0;width:148px;height:118px;}
+main{max-width:1060px;margin:14px auto;padding:0 10px;}
+.grid{display:grid;grid-template-columns:1fr 1.1fr;gap:16px;}
+@media(max-width:860px){.grid{grid-template-columns:1fr;}}
+.panel{background:#FFFDF7;border:3px double #D9C8A8;border-radius:14px;padding:16px 18px;
+  box-shadow:0 4px 0 rgba(246,223,164,.55), 0 10px 22px rgba(107,74,43,.07);
+  background-image:radial-gradient(circle at 12px 12px, rgba(246,223,164,.18) 4px, transparent 5px);
+  background-size:96px 96px;}
+.panel h2{font-size:1.02rem;color:var(--post-deep);border-bottom:1px solid #D9C8A8;box-shadow:0 2px 0 #F3E8D2;padding-bottom:5px;margin-bottom:10px;font-family:'Yu Mincho','Hiragino Mincho ProN',serif;letter-spacing:.03em;}
+label{display:block;font-size:.78rem;color:var(--brown);font-weight:700;margin:10px 0 4px;}
+input[type=text],textarea,select{width:100%;border:2px solid var(--gsoft);border-radius:10px;padding:8px 10px;font-size:.88rem;font-family:inherit;background:#fff;color:var(--ink);}
+textarea{resize:vertical;}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--sky);box-shadow:0 0 0 3px rgba(156,207,228,.3);}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.btn{border:none;border-radius:10px;padding:9px 18px;font-size:.85rem;font-weight:700;cursor:pointer;font-family:inherit;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.45), 0 1px 0 rgba(107,74,43,.15);}
+.btn-main{background:var(--post);color:#fff;}
+.btn-main:hover{background:var(--post-deep);}
+.btn-sky{background:var(--sky);color:#23566B;}
+.btn-sub{background:var(--cream2);color:var(--brown);border:1.5px solid var(--gsoft);}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;}
+.note{background:var(--sky-soft);border:1.5px dashed var(--sky);border-radius:12px;padding:8px 12px;font-size:.78rem;color:#23566B;margin:8px 0;line-height:1.7;}
+#preview{white-space:pre-wrap;background:#FFFDF6;border:3px double #D9C8A8;border-radius:8px;padding:14px 16px;font-size:.86rem;line-height:1.95;min-height:340px;
+  background-image:repeating-linear-gradient(transparent, transparent calc(1.95em - 1px), rgba(201,163,107,.16) calc(1.95em - 1px), rgba(201,163,107,.16) 1.95em);}
+#subjLine{background:#fff;border:2px dashed var(--post);outline:1px solid #E9C9C4;outline-offset:3px;border-radius:4px;padding:8px 12px;font-weight:700;font-size:.9rem;margin-bottom:10px;color:var(--post-deep);}
+.pill{display:inline-block;font-size:.72rem;background:var(--cream2);border:1.5px solid var(--gsoft);border-radius:999px;padding:2px 10px;color:var(--bsoft);margin-left:6px;}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:var(--post);color:#fff;border-radius:999px;padding:9px 22px;font-size:.85rem;font-weight:700;transition:transform .25s;z-index:50;}
+#toast.show{transform:translateX(-50%) translateY(0);}
+#postBunny{ animation: pbBreath 3.6s ease-in-out infinite; transform-origin:42px 86px; }
+@keyframes pbBreath{ 0%,100%{ transform:translate(42px,66px) scale(1,1);} 50%{ transform:translate(42px,66px) scale(1.02,.985);} }
+#earL{ animation: earSway 5s ease-in-out infinite; transform-origin:-4px -10px; }
+@keyframes earSway{ 0%,100%{ transform:rotate(0);} 50%{ transform:rotate(-5deg);} }
+header.hop #postBunny{ animation: pbHop .55s ease-out 2; }
+@keyframes pbHop{ 0%,100%{ transform:translate(42px,66px);} 40%{ transform:translate(42px,58px);} }
+/* 消印スタンプ */
+#stampMark{ position:absolute; top:8px; right:10px; width:74px; height:74px; transform:rotate(-12deg) scale(0); opacity:.88; pointer-events:none; }
+#stampMark.on{ animation: stampPop .45s cubic-bezier(.2,2.2,.4,1) forwards; }
+@keyframes stampPop{ from{ transform:rotate(-12deg) scale(2.1); opacity:0; } to{ transform:rotate(-12deg) scale(1); opacity:.88; } }
+/* 羽つき封筒（たまに飛ぶ） */
+#flyMail{ position:fixed; bottom:30%; left:-90px; width:64px; height:46px; z-index:5; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(107,74,43,.18)); }
+#flyMail .wing{ animation: wingFlap .5s ease-in-out infinite alternate; transform-origin:center; }
+@keyframes wingFlap{ from{ transform:rotate(-12deg);} to{ transform:rotate(14deg);} }
+.hopBunny{ position:fixed; bottom:26px; left:0; width:58px; height:50px; z-index:5; pointer-events:none; display:none; filter:drop-shadow(0 2px 3px rgba(70,52,42,.18)); }
+.hopBunny .hopBody{ animation: bunnyHop .62s cubic-bezier(.45,.05,.55,.95) infinite; transform-origin:34px 52px; }
+@keyframes bunnyHop{ 0%,100%{ transform:translateY(0) scale(1,1);} 30%{ transform:translateY(-9px) scale(.97,1.04);} 60%{ transform:translateY(0) scale(1.05,.94);} }
+.hopBunny .earFlop{ animation: earFlop .62s ease-in-out infinite; transform-origin:24px 18px; }
+@keyframes earFlop{ 0%,100%{ transform:rotate(0);} 35%{ transform:rotate(-9deg);} }
+#hopBunnyB .flipX{ transform:scaleX(-1); transform-origin:35px 30px; }
+@media (prefers-reduced-motion: reduce){ #postBunny,#earL,#flyMail .wing, header.hop #postBunny, .hopBunny .hopBody, .hopBunny .earFlop{ animation:none !important; } #flyMail,.hopBunny{ display:none !important; } #stampMark.on{ animation:none; transform:rotate(-12deg) scale(1); } }
+footer{position:fixed;left:0;right:0;bottom:0;background:#1F4D3A;color:#F3E2B3;text-align:center;font-size:.72rem;padding:6px;border-top:2px solid #C9A36B;letter-spacing:.06em;}
+details.step{background:#fff;border:2px solid var(--gsoft);border-radius:14px;margin:10px 0;}
+details.step summary{cursor:pointer;padding:9px 14px;font-size:.85rem;font-weight:700;color:var(--brown);}
+details.step .inner{padding:0 16px 12px;font-size:.8rem;line-height:1.9;}
+</style>
+</head>
+<body>
+
+<header>
+  <svg class="scene" viewBox="0 0 150 120" aria-hidden="true">
+    <defs>
+      <linearGradient id="fur" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#FFFFFF"/><stop offset="100%" stop-color="#FBF1E4"/>
+      </linearGradient>
+      <radialGradient id="postG" cx="40%" cy="25%" r="90%">
+        <stop offset="0%" stop-color="#F08A7E"/><stop offset="60%" stop-color="#E05A4E"/><stop offset="100%" stop-color="#C84437"/>
+      </radialGradient>
+      <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="0.7"/></filter>
+    </defs>
+    <!-- ふわ雲 -->
+    <g fill="#FFFFFF" opacity=".85">
+      <ellipse cx="28" cy="16" rx="13" ry="6.5"/><ellipse cx="38" cy="13" rx="9" ry="5"/><ellipse cx="19" cy="13.5" rx="8" ry="4.5"/>
+      <ellipse cx="118" cy="10" rx="11" ry="5.5"/><ellipse cx="127" cy="8" rx="7" ry="4"/>
+    </g>
+    <g fill="#FFE9A8">
+      <path d="M75 8 l1.5 3.4 3.4 1.5 -3.4 1.5 -1.5 3.4 -1.5-3.4 -3.4-1.5 3.4-1.5 Z"/>
+      <path d="M97 26 l1 2.3 2.3 1 -2.3 1 -1 2.3 -1-2.3 -2.3-1 2.3-1 Z" opacity=".8"/>
+      <circle cx="58" cy="6" r="1.4" opacity=".7"/>
+    </g>
+    <!-- 丸ポスト -->
+    <g transform="translate(108,62)">
+      <rect x="-14" y="6" width="28" height="44" rx="6" fill="url(#postG)" stroke="#A5392E" stroke-width="1.6"/>
+      <path d="M-16,8 a16,14 0 0 1 32,0 Z" fill="url(#postG)" stroke="#A5392E" stroke-width="1.6"/>
+      <ellipse cx="0" cy="-7" rx="17" ry="4.5" fill="#C84437" stroke="#A5392E" stroke-width="1.4"/>
+      <rect x="-9" y="14" width="18" height="4.5" rx="2.2" fill="#7E2A22"/>
+      <text x="0" y="34" text-anchor="middle" font-size="11" fill="#FFE9E5" font-weight="bold">〒</text>
+      <rect x="-17" y="50" width="34" height="5" rx="2.5" fill="#A5392E"/>
+    </g>
+    <!-- うさうさ配達員 -->
+    <g id="postBunny" transform="translate(42,66)">
+      <path id="earL" d="M-6,-10 C-11,-30 -2,-30 -3,-11 Z" fill="url(#fur)" stroke="#E3CDB7" stroke-width="1.3"/>
+      <path d="M3,-11 C2,-31 11,-29 6,-10 Z" fill="url(#fur)" stroke="#E3CDB7" stroke-width="1.3"/>
+      <path d="M-5,-12 C-8,-25 -4,-25 -4.4,-13 Z" fill="#F8C9C2" filter="url(#soft)"/>
+      <path d="M4.4,-13 C4,-25 7,-23 5,-12 Z" fill="#F8C9C2" filter="url(#soft)"/>
+      <ellipse cx="0" cy="20" rx="12" ry="10" fill="url(#fur)" stroke="#E3CDB7" stroke-width="1.3"/>
+      <!-- 昔風制服：濃紺ジャケット・白襟・金ボタン -->
+      <path d="M-11.5,17 a11.5,9.6 0 0 0 23,0 a12,10 0 0 0 -23,0 Z" fill="#273A55" stroke="#1B2A40" stroke-width="1.3"/>
+      <path d="M-11.5,18.5 q0,9.5 11.5,9.5 q11.5,0 11.5,-9.5 l0,3 q0,8 -11.5,8 q-11.5,0 -11.5,-8 Z" fill="#273A55" stroke="#1B2A40" stroke-width="1.3"/>
+      <path d="M-4.5,12.5 L0,18 L4.5,12.5 L2.5,11.5 L0,14.5 L-2.5,11.5 Z" fill="#FFF8EC" stroke="#D9C8A8" stroke-width=".7"/>
+      <circle cx="0" cy="19.5" r="1.05" fill="#E8B94A" stroke="#B98A2E" stroke-width=".5"/>
+      <circle cx="0" cy="23" r="1.05" fill="#E8B94A" stroke="#B98A2E" stroke-width=".5"/>
+      <circle cx="0" cy="26.5" r="1.05" fill="#E8B94A" stroke="#B98A2E" stroke-width=".5"/>
+      <!-- 肩掛けカバン（革） -->
+      <path d="M-9,12 L8,26" stroke="#8A5A3B" stroke-width="2.2" stroke-linecap="round"/>
+      <g transform="translate(9,27) rotate(-8)">
+        <rect x="-5" y="-4" width="10" height="8.5" rx="2" fill="#A9743F" stroke="#7C5126" stroke-width="1.1"/>
+        <path d="M-5,-1.5 h10" stroke="#7C5126" stroke-width="1"/>
+        <text x="0" y="2.8" text-anchor="middle" font-size="4" fill="#FFF3DF" font-weight="bold">〒</text>
+      </g>
+      <circle cx="0" cy="0" r="10.5" fill="url(#fur)" stroke="#E3CDB7" stroke-width="1.3"/>
+      <!-- 赤マフラー（北海道の冬じたく） -->
+      <path d="M-8.5,8.5 a9,5 0 0 0 17,0 l-1,3 a10,6 0 0 1 -15,0 Z" fill="#C84437" stroke="#A5392E" stroke-width="1"/>
+      <path d="M5.5,11 l2.5,6 l3,-1 l-2.5,-6 Z" fill="#C84437" stroke="#A5392E" stroke-width="1"/>
+      <!-- 制帽（昔風：濃紺＋金帯＋〒章＋黒つば） -->
+      <path d="M-10,-4 a10,7 0 0 1 20,0 l-1.5,1.5 a14,9 0 0 0 -17,0 Z" fill="#273A55" stroke="#1B2A40" stroke-width="1.2"/>
+      <path d="M-10.5,-3 a14,5 0 0 1 21,0 l-1,2 a16,6 0 0 0 -19,0 Z" fill="#E8B94A" opacity=".9"/>
+      <path d="M-7,-2.2 q7,3.6 14,0 l1.5,2.4 q-8.5,3.4 -17,0 Z" fill="#1B2230"/>
+      <circle cx="0" cy="-6.5" r="2.6" fill="#FFF3DF" stroke="#C9A36B" stroke-width=".9"/>
+      <text x="0" y="-5" text-anchor="middle" font-size="3.6" fill="#C84437" font-weight="bold">〒</text>
+      <circle cx="-3.6" cy="1.5" r="1.7" fill="#3E2E1E"/><circle cx="3.6" cy="1.5" r="1.7" fill="#3E2E1E"/>
+      <circle cx="-3.0" cy=".8" r=".62" fill="#FFF"/><circle cx="4.2" cy=".8" r=".62" fill="#FFF"/>
+      <circle cx="-4.1" cy="2.1" r=".3" fill="#FFF" opacity=".9"/><circle cx="3.1" cy="2.1" r=".3" fill="#FFF" opacity=".9"/>
+      <circle cx="-6.6" cy="4.6" r="2.4" fill="#F8C9C2" filter="url(#soft)"/>
+      <circle cx="6.6" cy="4.6" r="2.4" fill="#F8C9C2" filter="url(#soft)"/>
+      <ellipse cx="0" cy="4" rx=".85" ry=".65" fill="#F09A93"/>
+      <path d="M-1.6,6 q.8,1 1.6,0 q.8,1 1.6,0 M0,6 v-1.4" stroke="#A98770" stroke-width=".75" fill="none" stroke-linecap="round"/>
+      <!-- 封筒（手に） -->
+      <g transform="translate(15,14) rotate(8)">
+        <rect x="-8" y="-5.5" width="16" height="11" rx="1.6" fill="#FFFDF6" stroke="#D9BC95" stroke-width="1.2"/>
+        <path d="M-8,-5.5 L0,1 L8,-5.5" fill="none" stroke="#D9BC95" stroke-width="1.2"/>
+        <rect x="3.4" y="-4" width="3.2" height="3.8" fill="#F08A7E" stroke="#D9BC95" stroke-width=".6"/>
+      </g>
+      <ellipse cx="-6" cy="27" rx="3.2" ry="2.3" fill="#fff" stroke="#E3CDB7" stroke-width="1"/>
+      <ellipse cx="6" cy="27" rx="3.2" ry="2.3" fill="#fff" stroke="#E3CDB7" stroke-width="1"/>
+    </g>
+    <ellipse cx="70" cy="113" rx="62" ry="7" fill="#BFE3A8" opacity=".7"/>
+  </svg>
+  <h1>うさうさ郵便局 <span style="font-size:1.0rem;">メールひな形ジェネレーター</span><span class="badge">v1.12.1</span></h1>
+  <div class="sub">〒 創業うさ年・クラシックメルヘン郵便局 ─ 時短メール作成ジェネレーター。件名・挨拶・本文・締め・署名まで一式、30秒でお届け。｜うさうさ研修工房</div>
+</header>
+
+<main>
+<div class="btn-row" style="margin:0 0 10px;">
+  <button class="btn btn-main" id="navCompose" onclick="goTab('compose')">✉️ 作成</button>
+  <button class="btn btn-sub" id="navCheat" onclick="goTab('cheat')">📕 言い回しチートシート</button>
+</div>
+<div id="tabCompose">
+<details class="step"><summary>🎨 カスタマイズのつかいかた（ていねい版）</summary><div class="inner">
+  <b>1. 敬語レベル（トーン）</b><br>
+  「トーン」で4段階（🐰やわらか／🙂ふつう／🧑‍💼ていねい／🎩最敬礼）を選ぶと、<b>挨拶・名乗り欄のテンプレが自動で切り替わり</b>、結びの文も連動します。社内のいつもの相手なら「ふつう」、社外や重要連絡は「最敬礼」が目安です。<br>
+  ※挨拶欄を自分で書き換えてある場合は、レベルを変えても<b>上書きしません</b>（「カスタム中なのでそのまま」と通知が出ます）。自動切替に戻したいときは、挨拶欄をいったん空にしてからレベルを選び直してください。<br><br>
+  <b>2. 🎨 カスタムモード（自分の言葉で固定したい人向け）</b><br>
+  トーンで「🎨 カスタム（自分で編集）」を選ぶと水色のパネルが開きます。<b>挨拶＝うえの挨拶・名乗り欄</b>、<b>結び＝パネル内の入力欄</b>に、ふだん使っている自分の言い回しをそのまま書いてください。以後の生成はこの2つを使います（自動テンプレは介入しません）。<br><br>
+  <b>3. 本文の区切りスタイル</b><br>
+  「■ 見出し（標準）」のほか、◆／●／▼／【見出し】／＜見出し＞から選べます。生成済みの全パターンに一括で効き、txt・md・PDFの出力にもそのまま反映されます。職場の慣習に合わせてどうぞ。<br><br>
+  <b>4. ⭐ デフォルト保存（自分仕様を覚えさせる）</b><br>
+  以下の<b>9点セット</b>がワンタップで保存され、次回開いたとき自動で入ります：宛先ロール／社内・社外区分／トーン（カスタム含む）／名乗り／宛名／挨拶／件名キーワード／区切りスタイル／カスタム結び。<br>
+  手順：①各欄を自分仕様に整える → ②「⭐ 宛名・設定をデフォルト保存」を押す → ③次回から⚡時短メール便を押すだけで自分仕様が一括セット。やり直したいときは「🧹 デフォルトをリセット」です。<br><br>
+  <b>5. こまかい字句の調整</b><br>
+  🎀敬語チップは要件欄のカーソル位置に挿入、📕チートシートタブはクリックでコピー。🎲は挨拶・結びの言い回しを巡回します（カスタムモード中は固定）。最後に〔お名前〕〔会社名〕の差し込み枠を埋めるのをお忘れなく🐰
+</div></details>
+<details class="step"><summary>📖 つかいかた（30秒）</summary><div class="inner">
+  コンセプトは<b>「時短でメール作成」</b>。上の⚡時短メール便を押すか、左で<b>用途パターン</b>（全14種）・<b>宛先ロール</b>・<b>トーン</b>を選び、要件を1行ずつ書いて「📮 ひな形をつくる」。右にメール全文が組み上がります。<b>🎲 言い回しをかえる</b>で挨拶・結びのパターンが切り替わります。氏名は〔お名前〕の差し込み枠のまま出るので、送信前にご自身で入れてください（このツールには実名を保存しません）。挨拶・名乗りは編集でき、⭐デフォルト保存にも含まれます（空欄にするとトーンから自動生成）。署名は一度書けば次回も覚えています🐰
+</div></details>
+
+<div class="panel" style="margin-bottom:14px;padding:12px 18px;">
+  <h2 style="margin-bottom:8px;">⚡ 時短メール便 — 報・連・相・礼・確をワンタップ</h2>
+  <div class="btn-row" style="margin-top:4px;">
+    <button class="btn btn-main" onclick="quickHo('houkoku')">報 ご報告</button>
+    <button class="btn btn-main" onclick="quickHo('renraku')">連 ご連絡</button>
+    <button class="btn btn-main" onclick="quickHo('soudan')">相 ご相談</button>
+    <button class="btn btn-sky"  onclick="quickHo('orei')">礼 お礼</button>
+    <button class="btn btn-sky"  onclick="quickHo('kakunin')">確 ご確認</button>
+  </div>
+  <div class="note" style="margin:8px 0 0;">よく使う5用途をワンタップ。⭐デフォルト保存した<b>宛先・宛名・挨拶・件名キーワード</b>が一括セットされるので、要件を書いて📮するだけ——<b>30秒でメール完成</b>が合言葉です🐰
+    <button type="button" class="btn btn-sub" style="padding:3px 10px;font-size:.72rem;margin-left:8px;" onclick="insertSampleMail()">🎁 サンプル例を入れて生成</button></div>
+</div>
+
+<div class="grid">
+  <div class="panel">
+    <h2>✉️ 手紙のしたく</h2>
+    <div class="row2">
+      <div>
+        <label>用途パターン</label>
+        <select id="pattern">
+          <option value="houkoku" selected>📊 報告（事実と所感をわけて）</option>
+          <option value="renraku">📣 連絡・共有</option>
+          <option value="soudan">🙏 相談</option>
+          <option value="shimekiri">⏰ 締め切りリマインド</option>
+          <option value="irai">📦 依頼・お願い</option>
+          <option value="orei">🍵 お礼</option>
+          <option value="nittei">🗓 日程調整</option>
+          <option value="owabi">🙇 お詫び・リスケ</option>
+          <option value="esc">🔴 エスカレ・緊急共有</option>
+          <option value="kanryo">✅ 完了報告</option>
+          <option value="kakunin">🙋 質問・確認</option>
+          <option value="kesseki">📅 欠席・遅刻・早退連絡</option>
+          <option value="hikitsugi">🤝 引き継ぎ</option>
+          <option value="gijiroku">📝 MTGまとめ送付</option>
+        </select>
+      </div>
+      <div>
+        <label>宛先ロール</label>
+        <select id="role">
+          <option selected>メイン講師</option>
+          <option>上長</option>
+          <option>人事担当</option>
+          <option>研修事務局</option>
+          <option>メンター</option>
+          <option>講師チーム</option>
+          <option>チームのみなさん</option>
+          <option>社外のご担当者</option>
+          <option>ベンダーご担当者</option>
+          <option>研修先企業ご担当者</option>
+        </select>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label>社内 / 社外（挨拶の切り替え）</label>
+        <select id="kubun">
+          <option value="auto" selected>🧭 自動（ロールから判定）</option>
+          <option value="uchi">🏠 社内あつかい</option>
+          <option value="soto">🏢 社外あつかい</option>
+        </select>
+      </div>
+      <div>
+        <label>宛名（空欄なら自動：ロール＋〔お名前〕様）</label>
+        <input type="text" id="atena" placeholder="例：◯◯株式会社 研修ご担当 〔お名前〕様">
+      </div>
+    </div>
+    <label>挨拶・名乗り（編集OK／空欄ならトーンから自動）</label>
+    <input type="text" id="aisatsu" value="お世話になっております。〔会社名〕の〔お名前〕です。">
+    <div class="row2">
+      <div>
+        <label>トーン</label>
+        <select id="tone">
+          <option value="soft">🐰 やわらか（社内・近い間柄）</option>
+          <option value="normal" selected>🙂 ふつう</option>
+          <option value="formal">🧑‍💼 ていねい</option>
+          <option value="keirei">🎩 最敬礼（社外・重要連絡）</option>
+          <option value="custom">🎨 カスタム（自分で編集）</option>
+        </select>
+      </div>
+      <div>
+        <label>自分のロール（署名・名乗り用）</label>
+        <input type="text" id="myrole" value="サブ講師">
+      </div>
+    </div>
+    <div id="customPanel" style="display:none;background:var(--sky-soft);border:2px dashed var(--sky);border-radius:12px;padding:10px 12px;margin-top:8px;">
+      <label style="margin-top:0;">🎨 結び（カスタム・⭐デフォルト保存対象）</label>
+      <input type="text" id="customClosing" value="以上、よろしくお願いいたします。">
+      <div style="font-size:.72rem;color:#23566B;margin-top:4px;">挨拶はうえの「挨拶・名乗り」欄をそのままご自分の言葉に。結びはここで編集できます🐰</div>
+    </div>
+    <div class="row2">
+      <div>
+        <label>本文の区切りスタイル</label>
+        <select id="divStyle">
+          <option value="■" selected>■ 見出し（標準）</option>
+          <option value="◆">◆ 見出し</option>
+          <option value="●">● 見出し</option>
+          <option value="▼">▼ 見出し</option>
+          <option value="kakko">【見出し】</option>
+          <option value="yama">＜見出し＞</option>
+        </select>
+      </div>
+      <div></div>
+    </div>
+    <label>件名キーワード（何の件か一言・⭐デフォルト保存対象）</label>
+    <input type="text" id="kw" value="hogehoge1.2.a" placeholder="例：hogehoge1.2.a 演習の実施状況">
+    <label>要件（1行＝1項目。報告なら「事実」をここに）</label>
+    <textarea id="points" rows="5" placeholder="例：
+演習は予定どおり完了（受講生20名全員提出）
+質問は11件、うち即答7件・宿題2件・エスカレ2件
+エスカレ2件は別途ご相談したい内容です"></textarea>
+    <label style="margin-bottom:2px;">🎀 敬語チップ（押すと要件のカーソル位置に入ります）</label>
+    <div id="keigoChips" style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:4px;">
+      <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:.74rem;">お忙しいところ恐れ入りますが、</button>
+      <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:.74rem;">恐縮ですが、</button>
+      <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:.74rem;">差し支えなければ、</button>
+      <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:.74rem;">お手すきの際に</button>
+      <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:.74rem;">〜いただけますと幸いです</button>
+      <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:.74rem;">〜いただけますでしょうか</button>
+      <button type="button" class="btn btn-sub" style="padding:4px 10px;font-size:.74rem;">ご確認のほどお願いいたします</button>
+    </div>
+    <details class="step" style="margin:4px 0 8px;"><summary style="padding:6px 12px;font-size:.76rem;">📕 ミニ敬語辞書（よく使う言いかえ）</summary><div class="inner" style="font-size:.74rem;">
+      見る→<b>ご覧いただく</b>／読む→<b>ご一読いただく</b>／知っておいて→<b>お含みおきください</b>／教えて→<b>ご教示ください</b>／（やり方を）教えて→<b>ご教授ください</b>は重いので注意／もらう→<b>頂戴する</b>／すみませんが→<b>恐れ入りますが</b>／できません→<b>いたしかねます</b>／どうですか→<b>いかがでしょうか</b>
+    </div></details>
+    <div class="row2">
+      <div>
+        <label>期限の呼び方</label>
+        <select id="dlLabel">
+          <option selected>締め切り</option>
+          <option>ご回答の希望</option>
+          <option>ご確認の希望</option>
+        </select>
+      </div>
+      <div>
+        <label>締め切り・回答希望（テキスト・編集OK）</label>
+        <input type="text" id="deadline" placeholder="例：6/10（水）17:00">
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label>📅 日付と時刻からつくる</label>
+        <div style="display:flex;gap:6px;">
+          <input type="date" id="dlDate" style="flex:1;border:2px solid var(--gsoft);border-radius:10px;padding:7px;font-family:inherit;font-size:.84rem;">
+          <input type="time" id="dlTime" value="17:00" style="width:104px;border:2px solid var(--gsoft);border-radius:10px;padding:7px;font-family:inherit;font-size:.84rem;">
+        </div>
+      </div>
+      <div>
+        <label>⚡ クイック設定</label>
+        <div style="display:flex;flex-wrap:wrap;gap:5px;">
+          <button type="button" class="btn btn-sub" style="padding:4px 9px;font-size:.72rem;" onclick="quickDl('today')">今日中</button>
+          <button type="button" class="btn btn-sub" style="padding:4px 9px;font-size:.72rem;" onclick="quickDl('tomorrow')">明日17時</button>
+          <button type="button" class="btn btn-sub" style="padding:4px 9px;font-size:.72rem;" onclick="quickDl('friday')">今週金曜</button>
+          <button type="button" class="btn btn-sub" style="padding:4px 9px;font-size:.72rem;" onclick="quickDl('monday')">来週月曜</button>
+        </div>
+      </div>
+      <div>
+        <label>　</label>
+        <button class="btn btn-main" style="width:100%;" onclick="gen()">📮 ひな形をつくる</button>
+      </div>
+    </div>
+    <div class="row2">
+      <div>
+        <label>　</label>
+        <button class="btn btn-sub" style="width:100%;" onclick="saveDefaults()">⭐ 宛名・設定をデフォルト保存</button>
+      </div>
+      <div>
+        <label>　</label>
+        <button class="btn btn-sub" style="width:100%;" onclick="clearDefaults()">🧹 デフォルトをリセット</button>
+      </div>
+    </div>
+    <label>署名（次回も覚えています）</label>
+    <textarea id="sign" rows="4">――――――――――――――
+〔会社・部署名〕
+〔お名前〕（サブ講師）
+〔メールアドレス／内線〕
+――――――――――――――</textarea>
+    <div class="note">🐰 うさうさのお約束：実名は〔差し込み枠〕のまま生成します／報告は「事実」と「所感」をわける／🔴エスカレの一次報告先はメイン講師（宛先ロールもまずメイン講師に）。</div>
+  </div>
+
+  <div class="panel">
+    <h2>📬 できあがり（プレビュー）</h2>
+    <div style="position:relative;">
+    <svg id="stampMark" viewBox="0 0 80 80" aria-hidden="true">
+      <circle cx="40" cy="40" r="36" fill="none" stroke="#C84437" stroke-width="3"/>
+      <circle cx="40" cy="40" r="28" fill="none" stroke="#C84437" stroke-width="1.6"/>
+      <text x="40" y="30" text-anchor="middle" font-size="11" fill="#C84437" font-weight="bold">〒</text>
+      <text x="40" y="45" text-anchor="middle" font-size="8.5" fill="#C84437" font-weight="bold">うさうさ郵便局</text>
+      <text id="stampDate" x="40" y="58" text-anchor="middle" font-size="8" fill="#C84437"></text>
+    </svg>
+    </div>
+    <div id="subjLine">件名がここに出ます</div>
+    <div id="preview">左で「📮 ひな形をつくる」を押すと、ここにお手紙が届きます🐰</div>
+    <div class="btn-row">
+      <button class="btn btn-main" onclick="copyAll()">📋 全文コピー（件名つき）</button>
+      <button class="btn btn-sky" onclick="vary()">🎲 言い回しをかえる</button>
+      <button class="btn btn-sub" onclick="saveTxt()">💾 .txt</button>
+      <button class="btn btn-sub" onclick="saveMd()">💾 .md（Notion用）</button>
+      <button class="btn btn-sub" onclick="printPdf()">🖨 PDFに保存</button>
+    </div>
+    <div id="dlHelp" class="note" style="display:none;margin-top:8px;"></div>
+  </div>
+</div>
+</div>
+
+<div id="tabCheat" style="display:none;">
+  <div class="panel">
+    <h2>📕 言い回しチートシート — クリックでコピー</h2>
+    <div class="note">気になるフレーズをクリックすると、そのままコピーされます。作成画面の🎀敬語チップはカーソル位置挿入、こちらは「コピーして好きな場所へ」用です🐰</div>
+    <div id="cheatBody"></div>
+  </div>
+</div>
+</main>
+
+<svg id="hopBunnyW" class="hopBunny" viewBox="0 0 70 60" aria-hidden="true">
+  <g class="hopBody">
+    <g class="earFlop">
+      <path d="M22,18 C16,-2 26,-2 25,17 Z" fill="#FFFFFF" stroke="#E3CDB7" stroke-width="1.4"/>
+      <path d="M23.5,16 C20,2 25,2 24.5,15 Z" fill="#F8C9C2"/>
+    </g>
+    <path d="M32,17 C32,-3 42,-1 36,17 Z" fill="#FFFFFF" stroke="#E3CDB7" stroke-width="1.4"/>
+    <path d="M34,15 C34,3 38,3 36,14 Z" fill="#F8C9C2"/>
+    <ellipse cx="34" cy="42" rx="16" ry="12.5" fill="#FFFFFF" stroke="#E3CDB7" stroke-width="1.4"/>
+    <circle cx="29" cy="25" r="11" fill="#FFFFFF" stroke="#E3CDB7" stroke-width="1.4"/>
+    <circle cx="25.5" cy="24" r="1.6" fill="#3E2E1E"/><circle cx="32.5" cy="24" r="1.6" fill="#3E2E1E"/>
+    <circle cx="26.1" cy="23.4" r=".55" fill="#FFF"/><circle cx="33.1" cy="23.4" r=".55" fill="#FFF"/>
+    <circle cx="22" cy="28" r="2.2" fill="#F8C9C2"/><circle cx="36" cy="28" r="2.2" fill="#F8C9C2"/>
+    <path d="M28,29.5 q1,1.1 2,0 q1,1.1 2,0 M30,29.5 v-1.5" stroke="#A98770" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="50" cy="48" rx="4.5" ry="3" fill="#FFFFFF" stroke="#E3CDB7" stroke-width="1.2"/>
+    <ellipse cx="20" cy="51" rx="5" ry="3.2" fill="#FFFFFF" stroke="#E3CDB7" stroke-width="1.2"/>
+    <g transform="translate(46,33) rotate(6)">
+      <rect x="-9" y="-6" width="18" height="12" rx="1.8" fill="#FFFDF6" stroke="#D9BC95" stroke-width="1.4"/>
+      <path d="M-9,-6 L0,1.5 L9,-6" fill="none" stroke="#D9BC95" stroke-width="1.4"/>
+      <rect x="4" y="-4.5" width="3.6" height="4.2" fill="#F08A7E" stroke="#D9BC95" stroke-width=".6"/>
+    </g>
+  </g>
+</svg>
+<svg id="hopBunnyB" class="hopBunny" viewBox="0 0 70 60" aria-hidden="true">
+  <g class="flipX"><g class="hopBody">
+    <g class="earFlop">
+      <path d="M22,18 C16,-2 26,-2 25,17 Z" fill="#6B6460" stroke="#4A443F" stroke-width="1.4"/>
+      <path d="M23.5,16 C20,2 25,2 24.5,15 Z" fill="#F2B8B0"/>
+    </g>
+    <path d="M32,17 C32,-3 42,-1 36,17 Z" fill="#6B6460" stroke="#4A443F" stroke-width="1.4"/>
+    <path d="M34,15 C34,3 38,3 36,14 Z" fill="#F2B8B0"/>
+    <ellipse cx="34" cy="42" rx="16" ry="12.5" fill="#6B6460" stroke="#4A443F" stroke-width="1.4"/>
+    <circle cx="29" cy="25" r="11" fill="#6B6460" stroke="#4A443F" stroke-width="1.4"/>
+    <circle cx="25.5" cy="24" r="1.6" fill="#1E1A17"/><circle cx="32.5" cy="24" r="1.6" fill="#1E1A17"/>
+    <circle cx="26.1" cy="23.4" r=".6" fill="#FFF"/><circle cx="33.1" cy="23.4" r=".6" fill="#FFF"/>
+    <circle cx="22" cy="28" r="2.2" fill="#F2B8B0" opacity=".85"/><circle cx="36" cy="28" r="2.2" fill="#F2B8B0" opacity=".85"/>
+    <path d="M28,29.5 q1,1.1 2,0 q1,1.1 2,0 M30,29.5 v-1.5" stroke="#D8CFC8" stroke-width=".8" fill="none" stroke-linecap="round"/>
+    <ellipse cx="50" cy="48" rx="4.5" ry="3" fill="#6B6460" stroke="#4A443F" stroke-width="1.2"/>
+    <ellipse cx="20" cy="51" rx="5" ry="3.2" fill="#6B6460" stroke="#4A443F" stroke-width="1.2"/>
+    <g transform="translate(46,33) rotate(6)">
+      <rect x="-9" y="-6" width="18" height="12" rx="1.8" fill="#FFFDF6" stroke="#D9BC95" stroke-width="1.4"/>
+      <path d="M-9,-6 L0,1.5 L9,-6" fill="none" stroke="#D9BC95" stroke-width="1.4"/>
+      <rect x="4" y="-4.5" width="3.6" height="4.2" fill="#9CCFE4" stroke="#D9BC95" stroke-width=".6"/>
+    </g>
+  </g></g>
+</svg>
+<svg id="flyMail" viewBox="0 0 70 50" aria-hidden="true">
+  <g class="wing"><path d="M14,24 Q2,10 12,4 Q20,2 22,14 Z" fill="#FFFFFF" stroke="#DCEFF6" stroke-width="1.6"/></g>
+  <g class="wing"><path d="M56,24 Q68,10 58,4 Q50,2 48,14 Z" fill="#FFFFFF" stroke="#DCEFF6" stroke-width="1.6"/></g>
+  <rect x="15" y="14" width="40" height="27" rx="3.5" fill="#FFFDF6" stroke="#D9BC95" stroke-width="1.8"/>
+  <path d="M15,14 L35,30 L55,14" fill="none" stroke="#D9BC95" stroke-width="1.8"/>
+  <rect x="44" y="18" width="8" height="9" fill="#F08A7E" stroke="#D9BC95" stroke-width=".8"/>
+  <circle cx="35" cy="36" r="2.2" fill="#F8C9C2"/>
+</svg>
+<div id="toast">📋 コピーしました！</div>
+<footer>📮 うさうさ郵便局｜うさうさ研修工房｜「面白きこともなき世を面白く」</footer>
+
+<script>
+function str(x){ return (x===null||x===undefined)?'':String(x).trim(); }
+function v(id){ return str(document.getElementById(id).value); }
+function esc(s){ return str(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+const EXTERNAL = ['社外のご担当者','ベンダーご担当者','研修先企業ご担当者'];
+function isExternal(role){
+  const k = document.getElementById('kubun') ? document.getElementById('kubun').value : 'auto';
+  if(k==='soto') return true;
+  if(k==='uchi') return false;
+  return EXTERNAL.includes(role);
+}
+let vi = 0;   // 言い回しバリエーション index
+const pick = arr => arr[vi % arr.length];
+
+/* ---- 挨拶（ロール×トーン） ---- */
+function greeting(role, tone, myrole){
+  const name = '〔お名前〕';
+  const custom = v('atena');
+  const customAisatsu = v('aisatsu');
+  if(customAisatsu){
+    const dear = custom || (isExternal(role)
+      ? `${role}　${name}様`
+      : (role==='チームのみなさん' ? 'チームのみなさん' : `${role}　${name}様`));
+    return `${dear}\n\n${customAisatsu}`;
+  }
+  if(isExternal(role)){
+    const dear = custom || `${role}　${name}様`;
+    const head = tone==='formal' ? pick(['いつも大変お世話になっております。','平素より大変お世話になっております。'])
+                                 : pick(['お世話になっております。','いつもお世話になっております。']);
+    return `${dear}\n\n${head}\n〔会社名〕の${name}（${myrole}）です。`;
+  }
+  const dear = custom || (role==='チームのみなさん' ? 'チームのみなさん' : `${role}　${name}様`);
+  const head = tone==='soft'   ? pick(['おつかれさまです🐰','おつかれさまです！'])
+             : tone==='formal' ? pick(['お疲れ様です。','お疲れ様でございます。'])
+             : tone==='keirei' ? pick(['平素より大変お世話になっております。','いつも大変お世話になっております。'])
+             : pick(['おつかれさまです。','お疲れ様です。']);
+  return `${dear}\n\n${head}${myrole}の${name}です。`;
+}
+
+/* ---- 敬語レベル別の挨拶テンプレ＆結び ---- */
+const AISATSU_TPL = {
+  soft:   'おつかれさまです！〔お名前〕です。',
+  normal: 'お世話になっております。〔会社名〕の〔お名前〕です。',
+  formal: 'いつもお世話になっております。〔会社名〕の〔お名前〕です。',
+  keirei: '平素より大変お世話になっております。〔会社名〕の〔お名前〕でございます。'
+};
+const KNOWN_AISATSU = new Set(Object.values(AISATSU_TPL).concat(['']));
+function closing(tone){
+  if(tone==='custom'){ const c = v('customClosing'); if(c) return c; }
+  return tone==='soft'   ? pick(['以上です。引き続きよろしくお願いします🐰','以上となります。よろしくお願いします！'])
+       : tone==='formal' ? pick(['お手数をおかけしますが、何卒よろしくお願いいたします。','ご確認のほど、よろしくお願い申し上げます。'])
+       : tone==='keirei' ? pick(['ご多忙のところ恐れ入りますが、何卒よろしくお願い申し上げます。','お忙しい中恐縮でございますが、ご高配のほどよろしくお願い申し上げます。'])
+       : pick(['以上、よろしくお願いいたします。','お手数ですが、よろしくお願いいたします。']);
+}
+/* 敬語レベル変更 → 挨拶欄をテンプレに自動更新（カスタム文は保護） */
+document.getElementById('tone').addEventListener('change', ()=>{
+  const t = document.getElementById('tone').value;
+  document.getElementById('customPanel').style.display = t==='custom' ? 'block' : 'none';
+  if(t==='custom'){ toast('🎨 カスタムモード：挨拶と結びをご自分の言葉でどうぞ'); return; }
+  const a = document.getElementById('aisatsu');
+  if(KNOWN_AISATSU.has(a.value.trim())){
+    a.value = AISATSU_TPL[t] || a.value;
+    toast('🎩 敬語レベルに合わせて挨拶を更新しました');
+  } else {
+    toast('挨拶はカスタム中なのでそのままにしました（空にすると自動追従）');
+  }
+});
+
+/* ---- 本文ひな形（用途パターン別） ---- */
+function bullets(points){
+  return points.length ? points.map(p=>'・'+p).join('\n') : '・〔要件を入力してください〕';
+}
+function body(pattern, points, deadline, role){
+  const dl = deadline || '〔期限を入力〕';
+  switch(pattern){
+    case 'houkoku': return `標記の件、下記のとおりご報告いたします。
+
+■ 事実（起きたこと・数字）
+${bullets(points)}
+
+■ 所感（わたしの見立て・仮説）
+・〔所感があればここに。事実と区別して記載〕
+
+■ 次のアクション
+・〔次にやること／判断を仰ぎたいことがあれば〕`;
+    case 'renraku': return `標記の件、ご連絡（共有）です。
+
+■ 共有事項
+${bullets(points)}
+
+■ 対応のお願い（あれば）
+・〔特になければ「ご一読のみでOKです」と書く〕
+
+■ 補足
+・〔背景・関連資料の場所など〕`;
+    case 'soudan': return `標記の件でご相談です。お時間あるときにご確認ください。
+
+■ 背景
+${bullets(points)}
+
+■ 相談したいこと
+・〔判断してほしいこと・迷っている点〕
+
+■ 選択肢（あれば）
+・案A：〔メリット／デメリット〕
+・案B：〔メリット／デメリット〕
+
+■ ${dlLabel()}期限
+・${dl}（難しければ調整します）`;
+    case 'shimekiri': return `標記の件のリマインドです。
+
+■ 対象
+${bullets(points)}
+
+■ ${dlLabel()}
+・${dl}
+
+■ お願い
+・期限までのご対応が難しい場合は、事前に一言ご連絡ください
+　（こちらで調整・お手伝いできることがあります）`;
+    case 'irai': return `標記の件、下記のご対応をお願いできますでしょうか。
+
+■ お願いしたいこと
+${bullets(points)}
+
+■ 希望期限
+・${dl}
+
+■ 補足
+・ご不明点や難しい点があれば、お気軽にお知らせください`;
+    case 'orei': return `先日はありがとうございました。
+
+■ お礼
+${bullets(points)}
+
+おかげさまで大変助かりました。今後ともどうぞよろしくお願いいたします。`;
+    case 'nittei': return `標記の打ち合わせについて、日程のご相談です。
+
+■ 議題
+${bullets(points)}
+
+■ 候補日時（ご都合いかがでしょうか）
+・第1候補：〔◯/◯（曜）HH:MM〜HH:MM〕
+・第2候補：〔◯/◯（曜）HH:MM〜HH:MM〕
+・第3候補：〔◯/◯（曜）HH:MM〜HH:MM〕
+
+ご都合が合わない場合は、候補をいただけますと幸いです。${deadline ? '\n（'+dl+'までにご返信いただけますと助かります）' : ''}`;
+    case 'owabi': return `標記の件、お詫びとご相談です。
+
+■ お詫び
+${bullets(points)}
+
+■ 経緯（事実）
+・〔何が起きたかを時系列で簡潔に〕
+
+■ 再発防止・代替案
+・〔今後の対応〕
+・〔代替日程・代替手段の提案〕${deadline ? '\n\n■ 再調整の希望\n・'+dl : ''}`;
+    case 'esc': return `標記の件、緊急のご共有です。お手すきになり次第ご確認をお願いいたします。
+
+■ 状況（事実のみ・時系列）
+${bullets(points)}
+
+■ 影響範囲
+・〔誰に・何に・どの程度影響しているか〕
+
+■ 暫定対応（実施済み）
+・〔すでに打った手。なければ「未対応」と明記〕
+
+■ ご判断いただきたいこと
+・〔A案／B案など、判断材料とセットで〕${deadline ? '\n\n■ '+dlLabel()+'\n・'+dl+'（状況が動き次第、続報します）' : '\n\n状況が動き次第、続報いたします。'}`;
+    case 'kanryo': return `標記の件、完了しましたのでご報告いたします。
+
+■ 完了したこと
+${bullets(points)}
+
+■ 成果物・保存場所
+・〔ファイル名／格納場所／共有リンクの場所〕
+
+■ ご確認のお願い
+・お手すきの際にご確認いただき、修正点があればお知らせください${deadline ? '\n・（可能でしたら '+dl+' までにご確認いただけますと次工程に進めます）' : ''}`;
+    case 'kakunin': return `標記の件、確認させてください。
+
+■ 確認したいこと
+${bullets(points)}
+
+■ 背景
+・〔なぜ確認したいか・前提を一言〕
+
+■ わたしの理解（あっていますか？）
+・〔現時点の自分の理解を書いておくと、回答が早くなります〕${deadline ? '\n\n■ '+dlLabel()+'\n・'+dl : ''}`;
+    case 'kesseki': return `標記のとおりご連絡いたします。
+
+■ 日時
+・〔◯/◯（曜）〕〔終日欠席／HH:MMごろ遅刻／HH:MM早退〕
+
+■ 理由
+${bullets(points)}
+
+■ 影響と引き継ぎ
+・〔当日の担当・対応予定だったこと〕→〔引き継ぎ先（役職）／資料の場所〕
+
+■ 当日の連絡手段
+・〔つながる時間帯・手段〕
+
+ご迷惑をおかけし申し訳ありません。`;
+    case 'hikitsugi': return `標記の件、下記のとおり引き継ぎます。ご不明点はお気軽にどうぞ。
+
+■ 対象の業務・タスク
+${bullets(points)}
+
+■ 現在の状況と残タスク
+・〔どこまで完了／残りは何か／直近の期限〕
+
+■ 資料・データの場所
+・〔フォルダ／ページ名など。リンク切れがないか確認済み〕
+
+■ 注意点・ハマりどころ
+・〔知っておくと助かること〕${deadline ? '\n\n■ 引き継ぎ完了の目安\n・'+dl : ''}`;
+    case 'gijiroku': return `本日のMTGのまとめをお送りします。認識違いがあればご指摘ください。
+
+■ 決定事項
+${bullets(points)}
+
+■ 宿題（担当・期限）
+・〔やること〕／担当：〔役職〕／期限：〔◯/◯〕
+・〔やること〕／担当：〔役職〕／期限：〔◯/◯〕
+
+■ 保留・次回持ち越し
+・〔継続検討の項目〕
+
+■ 次回
+・〔◯/◯（曜）HH:MM〜／場所・URL枠〕`;
+  }
+  return '';
+}
+
+/* ---- 件名 ---- */
+function subject(pattern, kw, deadline){
+  const k = kw || '〔件名キーワード〕';
+  switch(pattern){
+    case 'houkoku':  return `【ご報告】${k}`;
+    case 'renraku': return `【ご連絡】${k}`;
+    case 'soudan':   return `【ご相談】${k}について`;
+    case 'shimekiri':return `【リマインド】${k}（${deadline || '〔期限〕'} ${dlLabel()==='締め切り'?'締切':dlLabel()}）`;
+    case 'irai':     return `【お願い】${k}のご対応について`;
+    case 'orei':     return `【お礼】${k}の件`;
+    case 'nittei':   return `【日程のご相談】${k}`;
+    case 'owabi':    return `【お詫びと再調整のお願い】${k}`;
+    case 'esc':      return `【緊急・要確認】${k}`;
+    case 'kanryo':   return `【完了報告】${k}`;
+    case 'kakunin':  return `【ご確認】${k}について`;
+    case 'kesseki':  return `【ご連絡】${k}`;
+    case 'hikitsugi':return `【引き継ぎ】${k}`;
+    case 'gijiroku': return `【MTGまとめ】${k}`;
+  }
+}
+
+function applyDivStyle(mail){
+  const st = document.getElementById('divStyle') ? document.getElementById('divStyle').value : '■';
+  if(st === '■') return mail;
+  return mail.replace(/^■ (.+)$/gm, (_, t)=>{
+    if(st === 'kakko') return '【' + t + '】';
+    if(st === 'yama')  return '＜' + t + '＞';
+    return st + ' ' + t;
+  });
+}
+let lastMail = null;
+function gen(){
+  const pattern = v('pattern'), role = v('role'), tone = document.getElementById('tone').value;
+  const myrole = v('myrole') || 'サブ講師';
+  const points = v('points').split('\n').map(str).filter(Boolean);
+  const subj = subject(pattern, v('kw'), v('deadline'));
+  let mail = [ greeting(role, tone, myrole), '', body(pattern, points, v('deadline'), role), '', closing(tone), '', v('sign') ].join('\n');
+  mail = applyDivStyle(mail);
+  lastMail = { subj, mail };
+  document.getElementById('subjLine').textContent = '件名：' + subj;
+  document.getElementById('preview').innerHTML = esc(mail);
+  try{ localStorage.setItem('usausa_post_sign', v('sign')); }catch(_){}
+  stampNow();
+}
+function vary(){ vi++; if(lastMail) gen(); else { vi--; toast('まず「📮 ひな形をつくる」を押してください🐰'); } }
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(()=>{ t.classList.remove('show'); t.textContent='📋 コピーしました！'; }, 1700);
+}
+function fallbackCopy(text, done){
+  const ta = document.createElement('textarea');
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try{ document.execCommand('copy'); done(); }catch(e){} document.body.removeChild(ta);
+}
+function copyAll(){
+  if(!lastMail){ toast('まず「📮 ひな形をつくる」を押してください🐰'); return; }
+  const text = '件名：' + lastMail.subj + '\n\n' + lastMail.mail;
+  const done = ()=>toast('📋 コピーしました！〔お名前〕を入れてから送ってね🐰');
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done)); }
+  else fallbackCopy(text, done);
+}
+function stamp(){
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  return `${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}_${p(d.getHours())}${p(d.getMinutes())}`;
+}
+let lastBlobUrl = null;
+function download(name, text, mime){
+  const blob = new Blob([text], {type: mime});
+  if(lastBlobUrl){ try{ URL.revokeObjectURL(lastBlobUrl); }catch(_){} }
+  const url = URL.createObjectURL(blob);
+  lastBlobUrl = url;
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a);          // 一部ブラウザはDOM外のclickを無視するため必ず追加
+  a.click();
+  document.body.removeChild(a);
+  // 即revokeするとダウンロード開始前にURLが失効して中断する環境があるため遅延させる
+  setTimeout(()=>{ /* 手動フォールバック用にしばらく保持 */ }, 0);
+  showDlHelp(name, url);
+  toast('💾 保存しました：' + name);
+}
+function showDlHelp(name, url){
+  const el = document.getElementById('dlHelp');
+  el.style.display = 'block';
+  el.innerHTML = '💾 ダウンロードが始まらないとき → ' +
+    '<a href="' + url + '" download="' + esc(name) + '" target="_blank" rel="noopener" style="color:var(--post-deep);font-weight:700;">📄 ブラウザで開く（Ctrl+S / 共有から保存）</a>' +
+    (window.self !== window.top ? '<br><span style="font-size:.72rem;">※プレビュー画面内では保存が制限されることがあります。このHTMLをローカルに保存してから開くと確実です🐰</span>' : '');
+}
+function saveTxt(){
+  if(!lastMail){ toast('まず「📮 ひな形をつくる」を押してください🐰'); return; }
+  download(stamp() + '_メールひな形.txt', '件名：'+lastMail.subj+'\n\n'+lastMail.mail, 'text/plain');
+}
+/* ---- デフォルト保存（宛名・ロール・区分・トーン・名乗り） ---- */
+function saveDefaults(){
+  const d = { role:v('role'), kubun:document.getElementById('kubun').value,
+              tone:document.getElementById('tone').value, myrole:v('myrole'), atena:v('atena'),
+              aisatsu:document.getElementById('aisatsu').value, kw:v('kw'),
+              divStyle:document.getElementById('divStyle').value,
+              customClosing:v('customClosing') };
+  try{ localStorage.setItem('usausa_post_defaults', JSON.stringify(d)); toast('⭐ デフォルトを保存しました！次回から自動で入ります🐰'); }
+  catch(_){ toast('この環境では保存できませんでした（プライベートモード等）'); }
+}
+function clearDefaults(){
+  try{ localStorage.removeItem('usausa_post_defaults'); }catch(_){}
+  toast('🧹 デフォルトをリセットしました');
+}
+function loadDefaults(){
+  try{
+    const d = JSON.parse(localStorage.getItem('usausa_post_defaults')||'null');
+    if(!d) return;
+    if(d.role)  document.getElementById('role').value = d.role;
+    if(d.kubun) document.getElementById('kubun').value = d.kubun;
+    if(d.tone)  document.getElementById('tone').value = d.tone;
+    if(d.myrole) document.getElementById('myrole').value = d.myrole;
+    if(d.atena !== undefined) document.getElementById('atena').value = d.atena;
+    if(d.aisatsu !== undefined) document.getElementById('aisatsu').value = d.aisatsu;
+    if(d.kw) document.getElementById('kw').value = d.kw;
+    if(d.divStyle) document.getElementById('divStyle').value = d.divStyle;
+    if(d.customClosing) document.getElementById('customClosing').value = d.customClosing;
+    if(d.tone==='custom') document.getElementById('customPanel').style.display='block';
+  }catch(_){}
+}
+loadDefaults();
+
+/* ---- マークダウン保存 ---- */
+function saveMd(){
+  if(!lastMail){ toast('まず「📮 ひな形をつくる」を押してください🐰'); return; }
+  const md = `# 📮 メールひな形\n\n**件名：** ${lastMail.subj}\n\n---\n\n\u0060\u0060\u0060\n${lastMail.mail}\n\u0060\u0060\u0060\n\n> 〔お名前〕等の差し込み枠を埋めてから送信してください🐰\n`;
+  download(stamp() + '_メールひな形.md', md, 'text/markdown');
+}
+
+/* ---- PDF（印刷ウィンドウ） ---- */
+function printPdf(){
+  if(!lastMail){ toast('まず「📮 ひな形をつくる」を押してください🐰'); return; }
+  const win = window.open('', '_blank');
+  if(!win){ toast('ポップアップがブロックされました。許可してください🐰'); return; }
+  win.document.write(`<!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8">
+<title>メールひな形</title>
+<style>
+ body{font-family:'Hiragino Maru Gothic ProN','Yu Gothic','Meiryo',sans-serif;background:#FFF9EF;color:#46342A;margin:26px;font-size:12px;}
+ .band{background:linear-gradient(135deg,#E05A4E,#E8B94A);color:#fff;border-radius:12px;padding:12px 18px;margin-bottom:12px;}
+ .band h1{font-size:16px;margin:0;} .band .yu{font-size:18px;float:right;margin-top:-2px;}
+ .subj{background:#fff;border:2px solid #E05A4E;border-radius:10px;padding:9px 14px;font-weight:bold;color:#C84437;margin-bottom:10px;font-size:12.5px;}
+ .mail{background:#fff;border:2px solid #F6DFA4;border-radius:12px;padding:16px 18px;white-space:pre-wrap;line-height:2.0;}
+ footer{text-align:center;font-size:9.5px;color:#9C7A55;margin-top:12px;}
+ @media print{ body{background:#fff;} }
+</style></head><body>
+<div class="band"><span class="yu">〒</span><h1>うさうさ郵便局 メールひな形</h1></div>
+<div class="subj">件名：${esc(lastMail.subj)}</div>
+<div class="mail">${esc(lastMail.mail)}</div>
+<footer>〔お名前〕等の差し込み枠を埋めてから送信してください ｜ うさうさ研修工房「面白きこともなき世を面白く」</footer>
+<script>window.onload = ()=>{ setTimeout(()=>window.print(), 300); };<\/script>
+</body></html>`);
+  win.document.close();
+}
+
+/* ---- 敬語チップ：要件のカーソル位置に挿入 ---- */
+document.getElementById('keigoChips').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  const ta = document.getElementById('points');
+  const t = b.textContent;
+  const s = ta.selectionStart ?? ta.value.length, eN = ta.selectionEnd ?? ta.value.length;
+  ta.value = ta.value.slice(0,s) + t + ta.value.slice(eN);
+  ta.focus(); ta.selectionStart = ta.selectionEnd = s + t.length;
+  toast('🎀 挿入しました：' + t);
+});
+/* ---- 期限：日付・時刻から「M/D（曜）HH:MM」を組み立て ---- */
+const YOBI = ['日','月','火','水','木','金','土'];
+function fmtDl(dateObj, time){
+  const md = (dateObj.getMonth()+1) + '/' + dateObj.getDate();
+  const yo = '（' + YOBI[dateObj.getDay()] + '）';
+  return md + yo + (time ? ' ' + time : '');
+}
+function composeDl(){
+  const dv = document.getElementById('dlDate').value;
+  if(!dv) return;
+  const [y,m,dd] = dv.split('-').map(Number);
+  document.getElementById('deadline').value = fmtDl(new Date(y, m-1, dd), document.getElementById('dlTime').value);
+}
+document.getElementById('dlDate').addEventListener('change', composeDl);
+document.getElementById('dlTime').addEventListener('change', composeDl);
+function quickDl(kind){
+  const now = new Date();
+  let d = new Date(now), time = document.getElementById('dlTime').value || '17:00';
+  if(kind==='today'){ time = ''; document.getElementById('deadline').value = '本日中（' + fmtDl(d,'') .replace(/ $/,'') + '）'; toast('⚡ 本日中をセット'); return; }
+  if(kind==='tomorrow'){ d.setDate(d.getDate()+1); time='17:00'; }
+  if(kind==='friday'){ const add = (5 - d.getDay() + 7) % 7 || 7; d.setDate(d.getDate() + (d.getDay()===5 ? 0 : add)); }
+  if(kind==='monday'){ const add = (1 - d.getDay() + 7) % 7 || 7; d.setDate(d.getDate() + add); }
+  document.getElementById('deadline').value = fmtDl(d, time);
+  toast('⚡ ' + document.getElementById('deadline').value + ' をセット');
+}
+function dlLabel(){ return document.getElementById('dlLabel') ? document.getElementById('dlLabel').value : '締め切り'; }
+
+/* ---- 時短メール便（報・連・相・礼・確）：用途＋デフォルト宛先をワンタップ ---- */
+function getDefaults(){
+  try{ return JSON.parse(localStorage.getItem('usausa_post_defaults')||'null'); }catch(_){ return null; }
+}
+function quickHo(pattern){
+  document.getElementById('pattern').value = pattern;
+  const d = getDefaults();
+  if(d && d.role){
+    document.getElementById('role').value = d.role;
+    if(d.kubun) document.getElementById('kubun').value = d.kubun;
+    if(d.atena !== undefined) document.getElementById('atena').value = d.atena;
+    if(d.aisatsu !== undefined) document.getElementById('aisatsu').value = d.aisatsu;
+    if(d.kw) document.getElementById('kw').value = d.kw;
+    if(d.divStyle) document.getElementById('divStyle').value = d.divStyle;
+    if(d.customClosing) document.getElementById('customClosing').value = d.customClosing;
+    if(d.tone==='custom') document.getElementById('customPanel').style.display='block';
+  } else {
+    document.getElementById('role').value = 'メイン講師';
+    document.getElementById('kubun').value = 'auto';
+  }
+  document.getElementById('points').focus();
+  const dest = v('atena') || v('role');
+  toast('⚡ 時短セット！宛先：' + dest + '。要件を書いて📮だけ');
+}
+/* ---- サンプルデータ入りの例 ---- */
+function insertSampleMail(){
+  document.getElementById('pattern').value = 'houkoku';
+  document.getElementById('kw').value = 'hogehoge1.2.a 演習の実施状況';
+  document.getElementById('points').value = [
+    '演習は予定どおり完了（受講生20名全員提出）',
+    '質問は11件（即答7件・宿題2件・エスカレ2件）',
+    'エスカレ2件はDB接続まわり。詳細は質問ログ参照'
+  ].join('\n');
+  document.getElementById('deadline').value = '';
+  gen();
+  toast('🎁 サンプル例を生成しました！中身を入れ替えてお使いください🐰');
+}
+/* ---- 生成演出：うさぎぴょこ＋消印スタンプ ---- */
+function stampNow(){
+  const st = document.getElementById('stampMark');
+  const d = new Date(), p = n => String(n).padStart(2,'0');
+  document.getElementById('stampDate').textContent = `${d.getFullYear()}.${p(d.getMonth()+1)}.${p(d.getDate())}`;
+  st.classList.remove('on'); void st.offsetWidth; st.classList.add('on');
+  const hd = document.querySelector('header');
+  hd.classList.remove('hop'); void hd.offsetWidth; hd.classList.add('hop');
+  setTimeout(()=>hd.classList.remove('hop'), 1300);
+}
+/* ---- 羽つき封筒：たまにふわふわ飛ぶ（ひかえめ・OFF不要なほど低頻度） ---- */
+function reducedMotion(){ try{ return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches; }catch(_){ return false; } }
+function flyOnce(){
+  const el = document.getElementById('flyMail');
+  if(reducedMotion() || document.hidden || !el || !el.animate){ scheduleShow(); return; }
+  const W = Math.max(document.documentElement.clientWidth || 0, 600);
+  const y0 = 20 + Math.random()*35;   // 画面の上寄り%
+  el.style.bottom = (100 - y0) + '%';
+  el.style.display = 'block';
+  const a = el.animate(
+    [{ transform:'translateX(-90px) translateY(0) rotate(-4deg)' },
+     { transform:`translateX(${W*0.35}px) translateY(-18px) rotate(3deg)` },
+     { transform:`translateX(${W*0.7}px) translateY(6px) rotate(-3deg)` },
+     { transform:`translateX(${W+110}px) translateY(-12px) rotate(2deg)` }],
+    { duration: 8000 + Math.random()*3000, easing:'linear' });
+  a.onfinish = ()=>{ el.style.display='none'; scheduleShow(); };
+}
+/* ---- うさぎ郵便屋さん：白は左→右、黒は右→左 ---- */
+function hopOnce(which){
+  const el = document.getElementById(which==='black' ? 'hopBunnyB' : 'hopBunnyW');
+  if(reducedMotion() || document.hidden || !el || !el.animate){ scheduleShow(); return; }
+  const W = Math.max(document.documentElement.clientWidth || 0, 600);
+  el.style.display = 'block';
+  const dur = 9000 + Math.random()*3000;
+  const frames = which==='black'
+    ? [{ transform:`translateX(${W+80}px)` }, { transform:'translateX(-100px)' }]
+    : [{ transform:'translateX(-100px)' }, { transform:`translateX(${W+80}px)` }];
+  const a = el.animate(frames, { duration:dur, easing:'linear' });
+  a.onfinish = ()=>{ el.style.display='none'; scheduleShow(); };
+}
+/* ---- 演出スケジューラー：封筒40%・白うさぎ30%・黒うさぎ30%（合計頻度は従来どおり） ---- */
+let showTimer = null;
+function pickActor(){
+  const r = Math.random();
+  return r < 0.4 ? 'mail' : r < 0.7 ? 'white' : 'black';
+}
+function showOnce(){
+  const who = pickActor();
+  if(who==='mail') flyOnce();
+  else hopOnce(who);
+}
+function scheduleShow(delay){
+  if(showTimer) clearTimeout(showTimer);
+  if(reducedMotion()) return;
+  showTimer = setTimeout(showOnce, delay != null ? delay : 70000 + Math.random()*60000);
+}
+scheduleShow(20000);
+
+/* ---- タブ切替（作成／チートシート） ---- */
+function goTab(t){
+  document.getElementById('tabCompose').style.display = t==='compose' ? 'block' : 'none';
+  document.getElementById('tabCheat').style.display   = t==='cheat'   ? 'block' : 'none';
+  document.getElementById('navCompose').className = 'btn ' + (t==='compose' ? 'btn-main' : 'btn-sub');
+  document.getElementById('navCheat').className   = 'btn ' + (t==='cheat'   ? 'btn-main' : 'btn-sub');
+}
+/* ---- 言い回しチートシート ---- */
+const CHEAT = [
+  ['🎀 クッション言葉', ['お忙しいところ恐れ入りますが、','恐縮ですが、','差し支えなければ、','お手すきの際に','突然のご連絡失礼いたします。','たびたび恐れ入ります。']],
+  ['🙏 お願いする', ['〜いただけますと幸いです','〜いただけますでしょうか','ご対応のほどお願いいたします','ご検討いただけますと助かります','お力添えいただけますと幸いです']],
+  ['⏰ 催促をやわらげる', ['ご状況いかがでしょうか','リマインドにて失礼いたします','行き違いでしたらご容赦ください','お忙しいところ恐縮ですが、ご確認いただけますと幸いです','期限が近づいてまいりましたのでご連絡いたしました']],
+  ['🙅 お断り・むずかしい', ['あいにくですが、いたしかねます','今回は見送らせていただきます','〜は難しい状況です','代わりに〜でしたら対応可能です','お役に立てず申し訳ありません']],
+  ['🙇 お詫び', ['ご迷惑をおかけし申し訳ありません','私の確認不足でした','以後、同様のことがないよう注意いたします','お手数をおかけしてしまい恐縮です','ご心配をおかけいたしました']],
+  ['🍵 感謝', ['ありがとうございます。大変助かりました','迅速にご対応いただき感謝いたします','おかげさまで無事完了しました','いつもお心遣いありがとうございます']],
+  ['🔁 言いかえ（やわらかく）', ['できません → いたしかねます','すみませんが → 恐れ入りますが','どうですか → いかがでしょうか','教えて → ご教示ください','知っておいて → お含みおきください','見てください → ご覧ください／ご一読ください']],
+  ['🚪 締め・結び', ['以上、よろしくお願いいたします。','ご確認のほど、よろしくお願い申し上げます。','引き続きどうぞよろしくお願いいたします。','何卒よろしくお願い申し上げます。','ご不明点があればお気軽にお知らせください。']]
+];
+function renderCheat(){
+  const el = document.getElementById('cheatBody');
+  el.innerHTML = CHEAT.map(([title, items])=>`
+    <h3 style="font-size:.9rem;color:var(--post-deep);margin:14px 0 6px;border-bottom:2px dashed var(--gsoft);padding-bottom:3px;">${esc(title)}</h3>
+    <div style="display:flex;flex-wrap:wrap;gap:6px;">
+      ${items.map(t=>`<button type="button" class="btn btn-sub cheatChip" style="padding:5px 12px;font-size:.78rem;" data-t="${esc(t)}">${esc(t)}</button>`).join('')}
+    </div>`).join('');
+}
+document.getElementById('cheatBody').addEventListener('click', e=>{
+  const b = e.target.closest('.cheatChip'); if(!b) return;
+  const text = b.dataset.t.includes(' → ') ? b.dataset.t.split(' → ')[1] : b.dataset.t;
+  const done = ()=>toast('📋 コピーしました：' + text);
+  if(navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(text).then(done).catch(()=>fallbackCopy(text,done)); }
+  else fallbackCopy(text, done);
+});
+renderCheat();
+
+/* 署名の復元 */
+try{ const s = localStorage.getItem('usausa_post_sign'); if(s) document.getElementById('sign').value = s; }catch(_){}
+</script>
+</body>
+</html>
